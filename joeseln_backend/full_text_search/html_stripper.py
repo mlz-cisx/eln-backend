@@ -10,7 +10,7 @@ def strip_html_and_binary(content):
     # remove HTML tags
     content = strip_binary(content)
     soup = BeautifulSoup(content, "lxml")
-    text_only = soup.get_text()
+    text_only = soup.get_text(separator="\n", strip=True)
     return text_only
 
 # Remove binary data
