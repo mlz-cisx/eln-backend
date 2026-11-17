@@ -4,7 +4,8 @@ from ipaddress import ip_address, ip_network
 from typing import Annotated, Any
 
 import jwt
-from cachetools import TTLCache, cached
+from cachetools import TTLCache
+from cachetools.func import ttl_cache
 from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordBearer
 from passlib.context import CryptContext
@@ -195,7 +196,15 @@ def is_allowed_ip(client_ip: str) -> bool:
 
 
 
-@cached(cache=TTLCache(maxsize=1024, ttl=120))
+@ttl_cache(maxsize=1024, ttl=120)
+def _get_cached_user_with_groups(username: str):
+    with SessionLocal() as db:
+        user = get_user_with_groups_by_uname(db=db, username=username)
+        if user is not None:
+            db.expunge(user)
+        return user
+
+
 def get_current_user(
         request: Request,
         token: Annotated[str, Depends(oauth2_scheme)]):
@@ -223,9 +232,7 @@ def get_current_user(
             username: str = payload.get("sub")
             if username is None:
                 raise credentials_exception
-            # TODO for a better performance this could be called only at /users/me
-            user = get_user_with_groups_by_uname(db=SessionLocal(),
-                                                 username=username)
+            user = _get_cached_user_with_groups(username)
             if user is None or user.deleted:
                 raise credentials_exception
             return user
