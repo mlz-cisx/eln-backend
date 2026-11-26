@@ -747,6 +747,7 @@ def add_labbook_version(
     lb_added = labbook_version_service.add_labbook_version(db=db,
                                                            labbook_pk=labbook_pk,
                                                            summary=summary.summary,
+                                                           restored_metadata=None,
                                                            user=user)
     if lb_added is None:
         raise HTTPException(status_code=404, detail="Labbook not found")

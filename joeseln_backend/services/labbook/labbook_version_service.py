@@ -121,11 +121,19 @@ def restore_labbook_version(db: Session, labbook_pk, version_pk, user):
 
     summary = f'restored from v{db_labbook_version.number}'
     version_metadata = db_labbook_version.version_metadata
-    title = version_metadata['title']
-    db_labbook = add_labbook_version(db=db, labbook_pk=labbook_pk,
-                                     summary=summary,
-                                     restored_title=title,
-                                     user=user)
+
+    restored_metadata = {
+        'title': version_metadata['title'],
+        'description': version_metadata['description'],
+    }
+
+    db_labbook = add_labbook_version(
+        db=db,
+        labbook_pk=labbook_pk,
+        summary=summary,
+        restored_metadata=restored_metadata,
+        user=user,
+    )
 
     return db_labbook
 
@@ -153,7 +161,6 @@ def update_all_lb_childelements_from_version(db: Session,
             except SQLAlchemyError as e:
                 logger.error(e)
 
-    logger.info(child_elem_ids)
     for curr_elem in current_labbookelements:
         if str(curr_elem.id) not in child_elem_ids:
             if curr_elem.child_object_content_type == 30:
@@ -200,7 +207,7 @@ def update_all_lb_childelements_from_version(db: Session,
 
 
 def add_labbook_version(db: Session, labbook_pk, summary, user,
-                        restored_title=None, restored_description=None):
+                        restored_metadata):
     if not check_for_labbook_admin_access(db=db, labbook_pk=labbook_pk,
                                           user=user):
         return None
@@ -212,8 +219,9 @@ def add_labbook_version(db: Session, labbook_pk, summary, user,
         if last_db_labbook_version:
             number = last_db_labbook_version.number + 1
 
-        if restored_title:
-            db_labbook.title = restored_title
+        if restored_metadata is not None:
+            db_labbook.title = restored_metadata['title']
+            db_labbook.description = restored_metadata['description']
             try:
                 db.commit()
             except SQLAlchemyError as e:
