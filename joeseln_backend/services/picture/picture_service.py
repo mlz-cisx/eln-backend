@@ -1,6 +1,5 @@
 import base64
 import datetime
-import gzip
 import io
 import json
 import os
@@ -30,6 +29,7 @@ from joeseln_backend.full_text_search.typesense_service import (
     update_delete_status_typesense,
 )
 from joeseln_backend.helper import db_ordering
+from joeseln_backend.helper.upload_limits import decompress_upload
 from joeseln_backend.helper.restore_with_row import shift_elements_after_restore
 from joeseln_backend.models import models
 from joeseln_backend.mylogging.root_logger import logger
@@ -769,7 +769,7 @@ async def process_sketch_upload_form(form, db, tsClient: Client, user):
     canvas_content = form.get("canvas_content")
     if canvas_content:
         info_bytes = await canvas_content.read()
-        content = gzip.decompress(info_bytes).decode("utf-8")
+        content = decompress_upload(info_bytes)
 
     db_picture = create_picture(db=db, title=form['title'],
                                 display=form['title'],

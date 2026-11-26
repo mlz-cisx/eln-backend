@@ -10,7 +10,6 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 sys.path.append(os.path.abspath(os.path.join(os.getcwd(), os.pardir)))
 
 import datetime
-import zlib
 from contextlib import asynccontextmanager
 from datetime import timedelta
 from typing import Annotated, Any, List, Optional
@@ -96,6 +95,7 @@ from joeseln_backend.full_text_search.typesense_service import (
 )
 
 from joeseln_backend.helper.db_ordering import OrderingParam
+from joeseln_backend.helper.upload_limits import decompress_upload
 
 # will create all tables if not exist
 from joeseln_backend.models import models
@@ -1137,8 +1137,7 @@ async def clone_image(
     info_text = None
     if payload.info_gzip_b64:
         info_bytes = base64.b64decode(payload.info_gzip_b64)
-        info_text = zlib.decompress(info_bytes, 16 + zlib.MAX_WBITS).decode(
-            "utf-8")
+        info_text = decompress_upload(info_bytes)
 
     db_picture = picture_service.clone_picture(
         db=db,
@@ -1508,8 +1507,7 @@ async def clone_file(
 
     if payload.info_gzip_b64:
         info_bytes = base64.b64decode(payload.info_gzip_b64)
-        info_text = zlib.decompress(info_bytes, 16 + zlib.MAX_WBITS).decode(
-            "utf-8")
+        info_text = decompress_upload(info_bytes)
     else:
         # If frontend sends plain text instead of gzip
         info_text = payload.info
@@ -1539,8 +1537,7 @@ async def lxf_clone_file(
 
     if payload.info_gzip_b64:
         info_bytes = base64.b64decode(payload.info_gzip_b64)
-        info_text = zlib.decompress(info_bytes, 16 + zlib.MAX_WBITS).decode(
-            "utf-8")
+        info_text = decompress_upload(info_bytes)
     else:
         # If frontend sends plain text instead of gzip
         info_text = payload.info
