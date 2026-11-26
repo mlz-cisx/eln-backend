@@ -110,10 +110,6 @@ TYPESENSE_PORT = int(get_secure_env_variable("TYPESENSE_PORT", "8108"))
 TYPESENSE_PROTOCOL = get_secure_env_variable("TYPESENSE_PROTOCOL", "http")
 TYPESENSE_API_KEY = get_secure_env_variable("TYPESENSE_API_KEY")
 
-# Jaeger settings
-JAEGER_HOST = get_secure_env_variable("JAEGER_HOST", "localhost")
-JAEGER_PORT = int(get_secure_env_variable("JAEGER_PORT", "6831"))
-JAEGER_SERVICE_NAME = get_secure_env_variable("JAEGER_SERVICE_NAME", "MLZ-ELN")
 
 STATIC_HISTORY_DEBOUNCE = int(get_secure_env_variable("STATIC_HISTORY_DEBOUNCE", "5"))
 
