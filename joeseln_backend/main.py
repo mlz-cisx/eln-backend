@@ -76,6 +76,7 @@ from joeseln_backend.conf.base_conf import (
     TRUSTED_HOSTS,
     AUTH_CRED_LIMIT,
     ELEM_TITLE_LIMIT,
+    ELEM_MAXIMUM_SIZE,
 )
 from joeseln_backend.database.database import SessionLocal, get_db
 
@@ -203,7 +204,13 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url="/api/redoc")
+app = FastAPI(
+    lifespan=lifespan,
+    docs_url=None,
+    redoc_url="/api/redoc",
+    max_body_size=ELEM_MAXIMUM_SIZE << 11,
+    form_limits={"max_part_size": ELEM_MAXIMUM_SIZE << 11},
+)
 
 
 app.add_middleware(
