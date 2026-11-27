@@ -243,7 +243,7 @@ def get_note_with_privileges(db: Session, note_pk, user, etag):
 
         if not check_for_labbook_access(db=db, labbook_pk=lb_elem.labbook_id,
                                         user=user):
-            return None
+            raise HTTPException(status_code=403, detail="Labbook access denied")
 
         db_lb = db.get(models.Labbook, lb_elem.labbook_id)
         db_note_creator = db.get(models.User, db_note.created_by_id)
@@ -499,17 +499,17 @@ def update_note(
         if check_for_admin_role_with_user_id(
                 db=db,
                 user_id=note_to_update.created_by_id):
-            return None
+            raise HTTPException(status_code=403, detail="Edit access denied")
 
         if (lb_to_update.strict_mode and
                 user.id != note_to_update.created_by_id):
-            return None
+            raise HTTPException(status_code=403, detail="Edit access denied")
 
         if check_for_guest_role(
                 db=db,
                 labbook_pk=lb_elem.labbook_id,
                 user=user):
-            return None
+            raise HTTPException(status_code=403, detail="Edit access denied")
 
         labbook_ids = get_all_labbook_ids_from_non_admin_user(
             db=db,
@@ -517,7 +517,7 @@ def update_note(
         )
 
         if lb_elem.labbook_id not in labbook_ids:
-            return None
+            raise HTTPException(status_code=403, detail="Edit access denied")
 
     changerecords = []
 
@@ -866,10 +866,10 @@ def restore_note(db: Session, note_pk, user, typesense: Client,
                 {'model_name': 'labbook', 'model_pk': str(lb_elem.labbook_id)})
             return note_to_update
         else:
-            return None
+            raise HTTPException(status_code=403, detail="Restore access denied")
 
     if check_for_guest_role(db=db, labbook_pk=lb_elem.labbook_id, user=user):
-        return None
+        raise HTTPException(status_code=403, detail="Restore access denied")
 
     labbook_ids = get_all_labbook_ids_from_non_admin_user(db=db, user=user)
 
@@ -908,7 +908,7 @@ def restore_note(db: Session, note_pk, user, typesense: Client,
         transmit({'model_name': 'labbook', 'model_pk': str(lb_elem.labbook_id)})
         return note_to_update
 
-    return None
+    raise HTTPException(status_code=403, detail="Restore access denied")
 
 
 def get_note_export_link(db: Session, note_pk, user):

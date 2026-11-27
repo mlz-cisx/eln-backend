@@ -232,7 +232,7 @@ def get_canvas_content(db: Session, picture_pk, user):
             return db_picture
         if not check_for_labbook_access(db=db, labbook_pk=lb_elem.labbook_id,
                                         user=user):
-            return None
+            raise HTTPException(status_code=403, detail="Labbook access denied")
         return db_picture
     return None
 
@@ -323,7 +323,7 @@ def update_title(db: Session, tsClient: Client, picture_pk, user,
 
         return pic
 
-    return None
+    raise HTTPException(status_code=403, detail="Edit access denied")
 
 
 def update_canvas_content(
@@ -353,7 +353,7 @@ def update_canvas_content(
 
     if not user.admin and lb_to_update.strict_mode \
             and user.id != db_picture.created_by_id:
-        return None
+        raise HTTPException(status_code=403, detail="Edit access denied")
 
     # picture can be edited by every user if not in strict mode
     if check_for_labbook_access(
@@ -413,7 +413,7 @@ def update_canvas_content(
 
         return pic
 
-    return None
+    raise HTTPException(status_code=403, detail="Edit access denied")
 
 
 def get_all_deleted_pics(db: Session):
@@ -458,7 +458,7 @@ def get_picture_with_privileges(db: Session, picture_pk, user, If_None_Match):
 
         if not check_for_labbook_access(db=db, labbook_pk=lb_elem.labbook_id,
                                         user=user):
-            return None
+            raise HTTPException(status_code=403, detail="Labbook access denied")
 
         db_lb = db.get(models.Labbook, lb_elem.labbook_id)
         db_pic_creator = db.get(models.User, db_picture.created_by_id)
@@ -1169,10 +1169,10 @@ def restore_picture(db: Session, tsClient: Client, picture_pk, user,
                 {'model_name': 'labbook', 'model_pk': str(lb_elem.labbook_id)})
             return pic_to_update
         else:
-            return None
+            raise HTTPException(status_code=403, detail="Restore access denied")
 
     if check_for_guest_role(db=db, labbook_pk=lb_elem.labbook_id, user=user):
-        return None
+        raise HTTPException(status_code=403, detail="Restore access denied")
     # Third possibility: it's a note created by user
     labbook_ids = get_all_labbook_ids_from_non_admin_user(db=db, user=user)
 
@@ -1224,7 +1224,7 @@ def restore_picture(db: Session, tsClient: Client, picture_pk, user,
             {'model_name': 'labbook', 'model_pk': str(lb_elem.labbook_id)})
         return pic_to_update
 
-    return None
+    raise HTTPException(status_code=403, detail="Restore access denied")
 
 
 def remove_soft_deleted_picture(db: Session, picture_pk):

@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 import pytest
+from fastapi import HTTPException
 
 from joeseln_backend.models import models
 from joeseln_backend.services.user_to_group import user_to_group_service as service
@@ -214,9 +215,9 @@ def test_admin_role_updates_and_missing_user(seeded_db):
 def test_gui_create_group_checks_admin_and_persists(seeded_db):
     db, data = seeded_db
 
-    assert (
-        service.gui_create_group(db, data.alice, Group_Create(groupname="new")) is None
-    )
+    with pytest.raises(HTTPException) as exc:
+        service.gui_create_group(db, data.alice, Group_Create(groupname="new"))
+    assert exc.value.status_code == 403
     assert service.get_group_by_groupname(db, "new") is None
     created = service.gui_create_group(db, data.admin, Group_Create(groupname="new"))
     assert created.groupname == "new"
@@ -337,7 +338,9 @@ def test_gui_membership_changes_require_admin(seeded_db, method, args):
     user_id, group_name = args
     group_id = getattr(data, group_name).id
 
-    assert getattr(service, method)(db, data.alice, user_id, group_id) is None
+    with pytest.raises(HTTPException) as exc:
+        getattr(service, method)(db, data.alice, user_id, group_id)
+    assert exc.value.status_code == 403
     assert service.get_user_groups(db, "bob") == []
 
 

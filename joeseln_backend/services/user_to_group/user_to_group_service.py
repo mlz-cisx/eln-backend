@@ -432,6 +432,8 @@ def create_group(db: Session, groupname):
 
 
 def gui_create_group(db: Session, user, group: Group_Create):
+    if not user.admin:
+        raise HTTPException(status_code=403, detail="Group creation denied")
     if user.admin:
         db_group = models.Group(groupname=group.groupname,
                                 created_at=datetime.datetime.now(),
@@ -715,6 +717,8 @@ def add_as_user_to_group(db: Session, username, groupname, external=True):
 
 def gui_add_as_user_to_group(db: Session, authed_user, user_id, group_pk,
                              external=False):
+    if not authed_user.admin:
+        raise HTTPException(status_code=403, detail="Group administration denied")
     if authed_user.admin:
         user = db.get(models.User, user_id)
         group = db.get(models.Group, group_pk)
@@ -763,6 +767,8 @@ def remove_as_user_from_group(db: Session, username, groupname, external=False):
 
 def gui_remove_as_user_from_group(db: Session, authed_user, user_id, group_pk,
                                   external=False):
+    if not authed_user.admin:
+        raise HTTPException(status_code=403, detail="Group administration denied")
     if authed_user.admin:
         user = db.get(models.User, user_id)
         group = db.get(models.Group, group_pk)
@@ -811,6 +817,8 @@ def add_as_groupadmin_to_group(db: Session, username, groupname,
 
 def gui_add_as_groupadmin_to_group(db: Session, authed_user, user_id, group_pk,
                                    external=False):
+    if not authed_user.admin:
+        raise HTTPException(status_code=403, detail="Group administration denied")
     if authed_user.admin:
         user = db.get(models.User, user_id)
         group = db.get(models.Group, group_pk)
@@ -855,6 +863,8 @@ def remove_as_groupadmin_from_group(db: Session, username, groupname):
 
 def gui_remove_as_groupadmin_from_group(db: Session, authed_user, user_id,
                                         group_pk):
+    if not authed_user.admin:
+        raise HTTPException(status_code=403, detail="Group administration denied")
     if authed_user.admin:
         user = db.get(models.User, user_id)
         group = db.get(models.Group, group_pk)
@@ -910,6 +920,8 @@ def add_as_admin_to_group(db: Session, username, groupname):
 
 
 def gui_add_as_guest_to_group(db: Session, authed_user, user_id, group_pk):
+    if not authed_user.admin:
+        raise HTTPException(status_code=403, detail="Group administration denied")
     if authed_user.admin:
         user = db.get(models.User, user_id)
         group = db.get(models.Group, group_pk)
@@ -953,6 +965,8 @@ def remove_as_guest_from_group(db: Session, user_id, group_pk):
 
 def gui_remove_as_guest_from_group(db: Session, authed_user, user_id,
                                    group_pk):
+    if not authed_user.admin:
+        raise HTTPException(status_code=403, detail="Group administration denied")
     if authed_user.admin:
         user = db.get(models.User, user_id)
         group = db.get(models.Group, group_pk)

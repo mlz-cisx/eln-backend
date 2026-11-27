@@ -620,6 +620,8 @@ def get_labbooks_from_user(db: Session, params, user):
 
 
 def create_labbook(db: Session, labbook: LabbookCreate, user):
+    if not user.admin:
+        raise HTTPException(status_code=403, detail="Labbook creation denied")
     db_labbook = None
     labbook.title = labbook.title.strip()
     if user.admin and is_clean_title(labbook.title):
@@ -708,7 +710,7 @@ def get_labbook_with_privileges(db: Session, labbook_pk, user):
     if len(user_groups) == 0:
         if db.get(models.Labbook, labbook_pk) is None:
             raise HTTPException(status_code=404, detail="Labbook not found")
-        return None
+        raise HTTPException(status_code=403, detail="Labbook access denied")
     db_lb = None
     if LABBOOK_QUERY_MODE == "match":
         db_lb = (
@@ -752,6 +754,8 @@ def get_labbook_with_privileges(db: Session, labbook_pk, user):
 
         return {'privileges': privileges, 'labbook': db_lb}
 
+    if db.get(models.Labbook, labbook_pk) is not None:
+        raise HTTPException(status_code=403, detail="Labbook access denied")
     return None
 
 
@@ -776,6 +780,8 @@ def patch_labbook(db: Session, labbook_pk, labbook: LabbookPatch, user):
         lb_privileges = create_labbook_privileges(user_roles=user_roles)
     changerecords = []
     strict_mode_enabled = False
+    if not lb_privileges or not lb_privileges['edit']:
+        raise HTTPException(status_code=403, detail="Labbook edit denied")
     if lb_privileges['edit']:
         # it is patched with form-input labbook page
         if labbook.title and is_clean_title(labbook.title.strip()):
@@ -891,6 +897,8 @@ def soft_delete_labbook(db: Session, labbook_uuid, username):
 
 
 def gui_soft_delete_labbook(db: Session, labbook_uuid, user):
+    if not user.admin:
+        raise HTTPException(status_code=403, detail="Labbook administration denied")
     if user.admin:
         db_labbook = db.get(models.Labbook, labbook_uuid)
         if db_labbook is None:
@@ -937,6 +945,8 @@ def restore_labbook(db: Session, labbook_uuid, username):
 
 
 def gui_restore_labbook(db: Session, labbook_uuid, user):
+    if not user.admin:
+        raise HTTPException(status_code=403, detail="Labbook administration denied")
     if user.admin:
         db_labbook = db.get(models.Labbook, labbook_uuid)
         if db_labbook is None:

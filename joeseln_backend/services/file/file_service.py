@@ -279,7 +279,7 @@ def get_file_with_privileges(db: Session, file_pk, user):
 
         if not check_for_labbook_access(db=db, labbook_pk=lb_elem.labbook_id,
                                         user=user):
-            return None
+            raise HTTPException(status_code=403, detail="Labbook access denied")
 
         db_lb = db.get(models.Labbook, lb_elem.labbook_id)
         db_user = db.get(models.User, db_file.created_by_id)
@@ -526,17 +526,17 @@ def update_file(file_pk, db: Session, elem: FilePatch, user):
         if check_for_admin_role_with_user_id(
                 db=db,
                 user_id=db_file.created_by_id):
-            return None
+            raise HTTPException(status_code=403, detail="Edit access denied")
 
         if (lb_to_update.strict_mode and
                 user.id != db_file.created_by_id):
-            return None
+            raise HTTPException(status_code=403, detail="Edit access denied")
 
         if check_for_guest_role(
                 db=db,
                 labbook_pk=lb_elem.labbook_id,
                 user=user):
-            return None
+            raise HTTPException(status_code=403, detail="Edit access denied")
 
         labbook_ids = get_all_labbook_ids_from_non_admin_user(
             db=db,
@@ -544,7 +544,7 @@ def update_file(file_pk, db: Session, elem: FilePatch, user):
         )
 
         if lb_elem.labbook_id not in labbook_ids:
-            return None
+            raise HTTPException(status_code=403, detail="Edit access denied")
 
     changerecords = []
 
@@ -1144,10 +1144,10 @@ def restore_file(db: Session, file_pk, user, restored_row: int | None = None):
                 {'model_name': 'labbook', 'model_pk': str(lb_elem.labbook_id)})
             return file_to_update
         else:
-            return None
+            raise HTTPException(status_code=403, detail="Restore access denied")
 
     if check_for_guest_role(db=db, labbook_pk=lb_elem.labbook_id, user=user):
-        return None
+        raise HTTPException(status_code=403, detail="Restore access denied")
     # Third possibility: it's a file created by user
     labbook_ids = get_all_labbook_ids_from_non_admin_user(db=db, user=user)
 
@@ -1199,7 +1199,7 @@ def restore_file(db: Session, file_pk, user, restored_row: int | None = None):
         transmit({'model_name': 'labbook', 'model_pk': str(lb_elem.labbook_id)})
         return file_to_update
 
-    return None
+    raise HTTPException(status_code=403, detail="Restore access denied")
 
 
 def remove_soft_deleted_file(db: Session, file_pk):

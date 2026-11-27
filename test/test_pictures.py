@@ -432,7 +432,7 @@ def test_update_picture_canvas_content_denied_in_strict_mode(
         canvas_content='{"objects":[{"text":"forbidden"}]}',
     )
 
-    assert resp.status_code == 404
-    assert resp.json() == {"detail": "Picture not found"}
+    assert resp.status_code == 403
+    assert resp.json() == {"detail": "Edit access denied"}
 
     shutil.rmtree(temp_dir)

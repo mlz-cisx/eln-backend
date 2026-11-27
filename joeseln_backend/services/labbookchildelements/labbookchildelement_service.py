@@ -1,5 +1,6 @@
 import datetime
 
+from fastapi import HTTPException
 from sqlalchemy import and_, func, select, literal, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, aliased
@@ -119,7 +120,7 @@ def get_lb_childelements_for_zip_export(db: Session, labbook_pk, user,
 
 def get_lb_childelements_from_user(db: Session, labbook_pk, as_export, user):
     if not check_for_labbook_access(db=db, labbook_pk=labbook_pk, user=user):
-        return None
+        raise HTTPException(status_code=403, detail="Labbook access denied")
     db_labbook = db.query(models.Labbook).get(labbook_pk)
     if db_labbook is None:
         return None
@@ -410,7 +411,7 @@ def create_lb_childelement(db: Session, labbook_pk,
                            typesense: Client, cloned=None):
     if check_for_labbook_access(db=db, labbook_pk=labbook_pk,
                                 user=user) != "Write":
-        return None
+        raise HTTPException(status_code=403, detail="Labbook write access denied")
 
     existing = (
         db.query(models.Labbookchildelement)
@@ -522,7 +523,7 @@ def patch_lb_childelement_height(db: Session, labbook_pk,
                                  user):
     if check_for_labbook_access(db=db, labbook_pk=labbook_pk,
                                 user=user) != "Write":
-        return None
+        raise HTTPException(status_code=403, detail="Labbook write access denied")
     lb_elem = db.get(models.Labbookchildelement, element_pk)
     if lb_elem is None or lb_elem.labbook_id != labbook_pk:
         return None

@@ -175,28 +175,28 @@ def test_create_labbook(client, as_admin):
 def test_create_labbook_rejected_for_nonadmin(client, as_nonadmin):
     data = {"title": "ShouldFail", "description": "Not allowed."}
     response = client.post("/api/labbooks/", json=data)
-    assert response.status_code != 200
+    assert response.status_code == 403
 
 
 # scenario: rejected for groupadmin — only admin can create labbooks
 def test_create_labbook_rejected_for_groupadmin(client, as_groupadmin):
     data = {"title": "GroupadminCreate", "description": "Not allowed."}
     response = client.post("/api/labbooks/", json=data)
-    assert response.status_code != 200
+    assert response.status_code == 403
 
 
 # scenario: rejected for groupuser — only admin can create labbooks
 def test_create_labbook_rejected_for_groupuser(client, as_groupuser):
     data = {"title": "GroupuserCreate", "description": "Not allowed."}
     response = client.post("/api/labbooks/", json=data)
-    assert response.status_code != 200
+    assert response.status_code == 403
 
 
 # scenario: rejected for groupguest — only admin can create labbooks
 def test_create_labbook_rejected_for_groupguest(client, as_groupguest):
     data = {"title": "GroupguestCreate", "description": "Not allowed."}
     response = client.post("/api/labbooks/", json=data)
-    assert response.status_code != 200
+    assert response.status_code == 403
 
 
 # scenario: duplicate title → 204 — unique constraint violation
@@ -270,7 +270,7 @@ def test_get_labbook(a_labbook, client, as_admin):
 # scenario: rejected for non-admin — non-admin without group membership gets 404
 def test_get_labbook_rejected_for_nonadmin(a_labbook, client, as_nonadmin):
     response = client.get(f"/api/labbooks/{a_labbook}")
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
 # scenario: groupadmin fetches a labbook — returns labbook with groupadmin privileges
@@ -358,47 +358,39 @@ def test_patch_labbook_strict_mode(a_second_labbook, client, as_admin):
 
 # scenario: non-admin patch returns 200 but title is unchanged —
 # lb_privileges['edit'] is False so the edit block is skipped
-def test_patch_labbook_noop_for_nonadmin(a_labbook, client, as_nonadmin):
-    original_title = "Test Labbook"
+def test_patch_labbook_denied_for_nonadmin(a_labbook, client, as_nonadmin):
     response = client.patch(
         f"/api/labbooks/{a_labbook}",
         json={"title": "Hacked Title", "strict_mode": False},
     )
-    assert response.status_code == 200
-    assert response.json()["title"] == original_title
+    assert response.status_code == 403
 
 
 # scenario: groupadmin patch returns 200 but title is unchanged (edit=False)
-def test_patch_labbook_noop_for_groupadmin(a_labbook, client, as_groupadmin):
-    original_title = "Test Labbook"
+def test_patch_labbook_denied_for_groupadmin(a_labbook, client, as_groupadmin):
     response = client.patch(
         f"/api/labbooks/{a_labbook}",
         json={"title": "Hacked Title", "strict_mode": False},
     )
-    assert response.status_code == 200
-    assert response.json()["title"] == original_title
+    assert response.status_code == 403
 
 
 # scenario: groupuser patch returns 200 but title is unchanged (edit=False)
-def test_patch_labbook_noop_for_groupuser(a_labbook, client, as_groupuser):
-    original_title = "Test Labbook"
+def test_patch_labbook_denied_for_groupuser(a_labbook, client, as_groupuser):
     response = client.patch(
         f"/api/labbooks/{a_labbook}",
         json={"title": "Hacked Title", "strict_mode": False},
     )
-    assert response.status_code == 200
-    assert response.json()["title"] == original_title
+    assert response.status_code == 403
 
 
 # scenario: groupguest patch returns 200 but title is unchanged (edit=False)
-def test_patch_labbook_noop_for_groupguest(a_labbook, client, as_groupguest):
-    original_title = "Test Labbook"
+def test_patch_labbook_denied_for_groupguest(a_labbook, client, as_groupguest):
     response = client.patch(
         f"/api/labbooks/{a_labbook}",
         json={"title": "Hacked Title", "strict_mode": False},
     )
-    assert response.status_code == 200
-    assert response.json()["title"] == original_title
+    assert response.status_code == 403
 
 
 # scenario: nonexistent labbook
@@ -445,49 +437,49 @@ def test_soft_delete_and_restore_labbook(a_second_labbook, client, as_admin):
 # scenario: rejected for non-admin — non-admin cannot soft-delete
 def test_soft_delete_rejected_for_nonadmin(a_labbook, client, as_nonadmin):
     response = client.patch(f"/api/labbooks/{a_labbook}/soft_delete")
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
 # scenario: rejected for non-admin — non-admin cannot restore
 def test_restore_rejected_for_nonadmin(a_labbook, client, as_nonadmin):
     response = client.patch(f"/api/labbooks/{a_labbook}/restore")
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
 # scenario: rejected for groupadmin — soft-delete requires admin flag
 def test_soft_delete_rejected_for_groupadmin(a_labbook, client, as_groupadmin):
     response = client.patch(f"/api/labbooks/{a_labbook}/soft_delete")
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
 # scenario: rejected for groupadmin — restore requires admin flag
 def test_restore_rejected_for_groupadmin(a_labbook, client, as_groupadmin):
     response = client.patch(f"/api/labbooks/{a_labbook}/restore")
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
 # scenario: rejected for groupuser — soft-delete requires admin flag
 def test_soft_delete_rejected_for_groupuser(a_labbook, client, as_groupuser):
     response = client.patch(f"/api/labbooks/{a_labbook}/soft_delete")
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
 # scenario: rejected for groupuser — restore requires admin flag
 def test_restore_rejected_for_groupuser(a_labbook, client, as_groupuser):
     response = client.patch(f"/api/labbooks/{a_labbook}/restore")
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
 # scenario: rejected for groupguest — soft-delete requires admin flag
 def test_soft_delete_rejected_for_groupguest(a_labbook, client, as_groupguest):
     response = client.patch(f"/api/labbooks/{a_labbook}/soft_delete")
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
 # scenario: rejected for groupguest — restore requires admin flag
 def test_restore_rejected_for_groupguest(a_labbook, client, as_groupguest):
     response = client.patch(f"/api/labbooks/{a_labbook}/restore")
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
 # scenario: restore non-deleted labbook → 404
@@ -536,7 +528,7 @@ def test_get_labbook_elements_empty(a_second_labbook, client, as_admin):
 # scenario: rejected for non-admin — non-admin without group membership gets 404
 def test_get_labbook_elements_rejected_for_nonadmin(a_labbook, client, as_nonadmin):
     response = client.get(f"/api/labbooks/{a_labbook}/elements/")
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
 # scenario: groupadmin lists elements — has Write access, can list elements
