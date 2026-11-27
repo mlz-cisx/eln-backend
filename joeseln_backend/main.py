@@ -528,7 +528,7 @@ def create_labbook(labbook: labbook_schemas.LabbookCreate,
     if new_lb:
         return new_lb
     else:
-        raise HTTPException(status_code=204)
+        raise HTTPException(status_code=500, detail="Labbook creation failed")
 
 
 @app.patch("/api/labbooks/{labbook_pk}/soft_delete/",
@@ -837,7 +837,7 @@ def create_note(
     db_note = note_service.create_note(db=db, note=elem, user=user,
                                        typesense=typesense_client)
     if db_note is None:
-        raise HTTPException(status_code=204)
+        raise HTTPException(status_code=500, detail="Note creation failed")
     return db_note
 
 
@@ -1124,7 +1124,7 @@ async def upload_image(
                 user=user)
 
         if ret_vals is None:
-            raise HTTPException(status_code=204)
+            raise HTTPException(status_code=500, detail="Picture creation failed")
 
         return ret_vals
 
@@ -1494,7 +1494,7 @@ async def upload_file(
                                                          user=user)
 
         if ret_vals is None:
-            raise HTTPException(status_code=204)
+            raise HTTPException(status_code=500, detail="File creation failed")
 
         return ret_vals
 
@@ -1957,11 +1957,8 @@ def refresh_access_token(access_token: Token, db: Session = Depends(get_db)) -> 
             data={"sub": username}, expires_delta=access_token_expires
         )
         return Token(access_token=new_token, token_type="bearer")
-    except jwt.exceptions.ExpiredSignatureError as _:
-        raise HTTPException(status_code=403)
-    except Exception as e:
-        logger.warn(e)
-        raise HTTPException(status_code=403)
+    except jwt.exceptions.PyJWTError as e:
+        raise HTTPException(status_code=403) from e
 
 
 @app.get("/api/transfer")

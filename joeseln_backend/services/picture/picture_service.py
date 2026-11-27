@@ -779,6 +779,9 @@ async def process_sketch_upload_form(form, db, tsClient: Client, user):
                                 display=form['title'],
                                 user=user, canvas_content=content)
 
+    if db_picture is None:
+        raise HTTPException(status_code=500, detail="Picture creation failed")
+
     bi_img_path = os.path.join(base_conf.PICTURES_BASE_PATH,
                                db_picture.background_image)
 

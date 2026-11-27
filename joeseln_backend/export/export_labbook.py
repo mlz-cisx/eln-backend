@@ -314,8 +314,11 @@ def stream_export_response(identifier, background_tasks: BackgroundTasks):
     if path == "err":
         raise HTTPException(status_code=500)
 
-    if not path or not os.path.exists(path):
+    if not path:
         raise HTTPException(status_code=204)
+
+    if not os.path.exists(path):
+        raise HTTPException(status_code=500, detail="Export output file is missing")
 
     pending_export.pop(identifier)
     background_tasks.add_task(remove_file, path)

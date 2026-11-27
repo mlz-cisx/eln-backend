@@ -199,19 +199,19 @@ def test_create_labbook_rejected_for_groupguest(client, as_groupguest):
     assert response.status_code == 403
 
 
-# scenario: duplicate title → 204 — unique constraint violation
+# scenario: duplicate title → 500 — unique constraint violation
 def test_create_labbook_duplicate_title(a_labbook, client, as_admin):
     data = {"title": "Test Labbook", "description": "Duplicate."}
     response = client.post("/api/labbooks/", json=data)
-    assert response.status_code == 204
+    assert response.status_code == 500
 
 
-# scenario: empty / whitespace title → 204 — is_clean_title rejects it
+# scenario: empty / whitespace title → 500 — is_clean_title rejects it
 def test_create_labbook_empty_title(client, as_admin):
     response = client.post(
         "/api/labbooks/", json={"title": "   ", "description": "desc"}
     )
-    assert response.status_code == 204
+    assert response.status_code == 500
 
 
 
