@@ -1,5 +1,6 @@
 import datetime
 
+from fastapi import HTTPException
 from sqlalchemy import literal, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -736,7 +737,7 @@ def gui_add_as_user_to_group(db: Session, authed_user, user_id, group_pk,
                                                         user_role_group))
 
             return db_user_to_group
-        return
+        raise HTTPException(status_code=404, detail="User, group or role not found")
     return
 
 
@@ -780,7 +781,7 @@ def gui_remove_as_user_from_group(db: Session, authed_user, user_id, group_pk,
             return delete_user_to_group(db=db,
                                         user_to_group=UserToGroup_Create.parse_obj(
                                             user_role_group))
-        return
+        raise HTTPException(status_code=404, detail="User, group or role not found")
     return
 
 
@@ -828,7 +829,7 @@ def gui_add_as_groupadmin_to_group(db: Session, authed_user, user_id, group_pk,
                                                         user_role_group))
 
             return db_user_to_group
-        return
+        raise HTTPException(status_code=404, detail="User, group or role not found")
     return
 
 
@@ -870,7 +871,7 @@ def gui_remove_as_groupadmin_from_group(db: Session, authed_user, user_id,
             return delete_user_to_group(db=db,
                                         user_to_group=UserToGroup_Create.parse_obj(
                                             user_role_group))
-        return
+        raise HTTPException(status_code=404, detail="User, group or role not found")
     return
 
 
@@ -927,7 +928,7 @@ def gui_add_as_guest_to_group(db: Session, authed_user, user_id, group_pk):
                                                         user_role_group))
 
             return db_user_to_group
-        return
+        raise HTTPException(status_code=404, detail="User, group or role not found")
     return
 
 
@@ -968,5 +969,5 @@ def gui_remove_as_guest_from_group(db: Session, authed_user, user_id,
             return delete_user_to_group(db=db,
                                         user_to_group=UserToGroup_Create.parse_obj(
                                             user_role_group))
-        return
+        raise HTTPException(status_code=404, detail="User, group or role not found")
     return

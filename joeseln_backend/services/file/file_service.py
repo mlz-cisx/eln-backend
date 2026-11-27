@@ -494,7 +494,7 @@ def update_file(file_pk, db: Session, elem: FilePatch, user):
     db_file = db.get(models.File, file_pk)
 
     if db_file is None:
-        return None
+        raise HTTPException(status_code=404, detail="File not found")
 
     updates = elem.model_dump(exclude_unset=True)
 
@@ -1018,6 +1018,8 @@ def hidden_delete_file(db: Session, file_pk,
 
 def restore_file(db: Session, file_pk, user, restored_row: int | None = None):
     file_to_update = db.get(models.File, file_pk)
+    if file_to_update is None:
+        raise HTTPException(status_code=404, detail="File not found")
     file_to_update.deleted = False
     file_to_update.hidden_deleted = False
     file_to_update.last_modified_at = datetime.datetime.now()

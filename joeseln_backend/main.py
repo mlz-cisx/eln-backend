@@ -876,7 +876,7 @@ def patch_note(
                                        user=user, typesense=typesense_client)
 
     if db_note is None:
-        raise HTTPException(status_code=204)
+        raise HTTPException(status_code=404, detail="Note not found")
     return db_note
 
 
@@ -909,7 +909,7 @@ def restore_note(
     # admin notes can only be restored  by admins or groupadmins
     db_note = note_service.restore_note(db=db, note_pk=note_pk, user=user, typesense=typesense_client, restored_row=restored_row)
     if db_note is None:
-        raise HTTPException(status_code=204, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Note not found")
     return db_note
 
 
@@ -947,7 +947,7 @@ def get_note(
         etag=None if ignore_etag else If_None_Match
     )
     if db_note is None:
-        raise HTTPException(status_code=204)
+        raise HTTPException(status_code=404, detail="Note not found")
 
     response.headers['ETag'] = f"{db_note['note'].id}-{db_note['note'].last_modified_at}"
     return db_note
@@ -1195,7 +1195,7 @@ def get_picture(
     )
 
     if db_picture is None:
-        raise HTTPException(status_code=204)
+        raise HTTPException(status_code=404, detail="Picture not found")
 
     response.headers["ETag"] = db_picture["etag"]
     return db_picture['content']
@@ -1278,7 +1278,7 @@ def restore_picture(
         db=db, tsClient=client, picture_pk=picture_pk, user=user, restored_row=restored_row
     )
     if db_pic is None:
-        raise HTTPException(status_code=204, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
 
     return db_pic
 
@@ -1583,7 +1583,7 @@ def patch_file(
     file_reponse = file_service.update_file(file_pk=file_pk, db=db, elem=elem,
                                             user=user)
     if file_reponse is None:
-        raise HTTPException(status_code=204)
+        raise HTTPException(status_code=404, detail="File not found")
     return file_reponse
 
 
@@ -1598,7 +1598,7 @@ def get_file(
                                                           user=user)
 
     if file_response is None:
-        raise HTTPException(status_code=204)
+        raise HTTPException(status_code=404, detail="File not found")
 
     return file_response
 
@@ -1679,7 +1679,7 @@ def restore_file(
     # logger.info(user)
     db_file = file_service.restore_file(db=db, file_pk=file_pk, user=user, restored_row=restored_row)
     if db_file is None:
-        raise HTTPException(status_code=204, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="File not found")
     return db_file
 
 
@@ -2159,7 +2159,7 @@ def get_groups(
         db=db, params=request.query_params._dict, user=user
     )
     if db_groups is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Group or user not found")
     return db_groups
 
 
@@ -2172,7 +2172,7 @@ def get_group(
                                                 group_pk=group_pk,
                                                 user=user)
     if title is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Group or user not found")
     return [title]
 
 
@@ -2200,7 +2200,7 @@ def create_group(
                                                       user=user,
                                                       group=group_to_create)
     if db_group is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Group or user not found")
     return db_group
 
 
@@ -2221,7 +2221,7 @@ def get_group_groupadmins(
         db=db, group_pk=group_pk, params=request.query_params._dict, authed_user=user
     )
     if db_groups is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Group or user not found")
     return db_groups
 
 
@@ -2242,7 +2242,7 @@ def soft_delete_groupadmin(
     if db_user_to_group == 0:
         raise HTTPException(status_code=204)
     if db_user_to_group is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Group or user not found")
     return "ok"
 
 
@@ -2261,7 +2261,7 @@ def restore_groupadmin(
         user_id=user_id,
         authed_user=user)
     if db_user_to_group is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Group or user not found")
     return "ok"
 
 
@@ -2283,7 +2283,7 @@ def get_group_users(
         db=db, group_pk=group_pk, params=request.query_params._dict, authed_user=user
     )
     if db_groups is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Group or user not found")
     return db_groups
 
 
@@ -2304,7 +2304,7 @@ def soft_delete_group_user(
     if db_user_to_group == 0:
         raise HTTPException(status_code=204)
     if db_user_to_group is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Group or user not found")
     return "ok"
 
 
@@ -2322,7 +2322,7 @@ def restore_group_user(
                                                                       user_id=user_id,
                                                                       authed_user=user)
     if db_user_to_group is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Group or user not found")
     return "ok"
 
 

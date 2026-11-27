@@ -240,6 +240,8 @@ def get_canvas_content(db: Session, picture_pk, user):
 def update_title(db: Session, tsClient: Client, picture_pk, user,
                  pic_payload: UpdatePictureTitle):
     db_picture = db.get(models.Picture, picture_pk)
+    if db_picture is None:
+        raise HTTPException(status_code=404, detail="Picture not found")
 
     old_title = db_picture.title
 
@@ -337,6 +339,8 @@ def update_canvas_content(
         raise HTTPException(status_code=413, detail="Content exceeded")
 
     db_picture = db.get(models.Picture, picture_pk)
+    if db_picture is None:
+        raise HTTPException(status_code=404, detail="Picture not found")
     db_picture.canvas_content = canvas_content
     db_picture.last_modified_at = datetime.datetime.now()
     db_picture.last_modified_by_id = user.id
@@ -1045,6 +1049,8 @@ def hidden_delete_picture(db: Session, picture_pk,
 def restore_picture(db: Session, tsClient: Client, picture_pk, user,
                     restored_row: int | None = None):
     pic_to_update = db.get(models.Picture, picture_pk)
+    if pic_to_update is None:
+        raise HTTPException(status_code=404, detail="Picture not found")
     pic_to_update.deleted = False
     pic_to_update.hidden_deleted = False
     pic_to_update.last_modified_at = datetime.datetime.now()

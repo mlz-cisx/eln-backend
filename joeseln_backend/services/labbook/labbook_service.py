@@ -706,6 +706,8 @@ def get_labbook_with_privileges(db: Session, labbook_pk, user):
 
     user_groups = get_user_groups(db=db, username=user.username)
     if len(user_groups) == 0:
+        if db.get(models.Labbook, labbook_pk) is None:
+            raise HTTPException(status_code=404, detail="Labbook not found")
         return None
     db_lb = None
     if LABBOOK_QUERY_MODE == "match":
@@ -891,6 +893,8 @@ def soft_delete_labbook(db: Session, labbook_uuid, username):
 def gui_soft_delete_labbook(db: Session, labbook_uuid, user):
     if user.admin:
         db_labbook = db.get(models.Labbook, labbook_uuid)
+        if db_labbook is None:
+            raise HTTPException(status_code=404, detail="Labbook not found")
         if db_labbook and not db_labbook.deleted:
             db_labbook.deleted = True
             db_labbook.last_modified_at = datetime.datetime.now()
@@ -935,6 +939,8 @@ def restore_labbook(db: Session, labbook_uuid, username):
 def gui_restore_labbook(db: Session, labbook_uuid, user):
     if user.admin:
         db_labbook = db.get(models.Labbook, labbook_uuid)
+        if db_labbook is None:
+            raise HTTPException(status_code=404, detail="Labbook not found")
         if db_labbook and db_labbook.deleted:
             db_labbook.deleted = False
             db_labbook.last_modified_at = datetime.datetime.now()

@@ -461,7 +461,7 @@ def update_note(
     note_to_update = db.get(models.Note, note_pk)
 
     if note_to_update is None:
-        return None
+        raise HTTPException(status_code=404, detail="Note not found")
 
     updates = note.model_dump(exclude_unset=True)
 
@@ -769,6 +769,8 @@ def hidden_delete_note(db: Session, note_pk,
 def restore_note(db: Session, note_pk, user, typesense: Client,
                  restored_row: int | None = None):
     note_to_update = db.get(models.Note, note_pk)
+    if note_to_update is None:
+        raise HTTPException(status_code=404, detail="Note not found")
     note_to_update.deleted = False
     note_to_update.hidden_deleted = False
     note_to_update.last_modified_at = datetime.datetime.now()
