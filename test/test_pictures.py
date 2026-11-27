@@ -372,8 +372,8 @@ def test_update_picture_canvas_content_rejected_for_size_limit(
         canvas_content=canvas_content,
     )
 
-    assert resp.status_code == 204
-    assert resp.content == b""
+    assert resp.status_code == 413
+    assert resp.json() == {"detail": "Content exceeded"}
 
     shutil.rmtree(temp_dir)
 

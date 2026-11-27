@@ -624,7 +624,7 @@ def create_labbook(db: Session, labbook: LabbookCreate, user):
     labbook.title = labbook.title.strip()
     if user.admin and is_clean_title(labbook.title):
         if sys.getsizeof(labbook.description) > ELEM_MAXIMUM_SIZE << 10:
-            return None
+            raise HTTPException(status_code=413, detail="Description exceeded")
 
         labbook.description = sanitize_html(labbook.description)
 
@@ -793,8 +793,7 @@ def patch_labbook(db: Session, labbook_pk, labbook: LabbookPatch, user):
         elif not labbook.title:
             # just do not patch it
             if sys.getsizeof(labbook.description) > ELEM_MAXIMUM_SIZE << 10:
-                raise HTTPException(status_code=204, detail="Description "
-                                                            "exceeded")
+                raise HTTPException(status_code=413, detail="Description exceeded")
             old_labbook_description = db_labbook.description
             db_labbook.description = f'{sanitize_html(labbook.description)} '
             changerecords = [['description', old_labbook_description,

@@ -334,7 +334,7 @@ def update_canvas_content(
 
     if len(canvas_content.encode("utf-8")) > (
             base_conf.ELEM_MAXIMUM_SIZE << 10):
-        raise HTTPException(status_code=204, detail="Content exceeded")
+        raise HTTPException(status_code=413, detail="Content exceeded")
 
     db_picture = db.get(models.Picture, picture_pk)
     db_picture.canvas_content = canvas_content
@@ -632,13 +632,13 @@ def get_lb_pk_from_picture(db: Session, picture_pk):
 def create_picture(db: Session, title: str, display: str,
                    user, size: int = 0, canvas_content: str = None):
     if sys.getsizeof(title) > base_conf.ELEM_MAXIMUM_SIZE << 10:
-        return None
+        raise HTTPException(status_code=413, detail="Picture title exceeded")
 
     canvas_content = '{"version":"6.9.0","objects":[],"background":"#F8F8FF"}' \
         if canvas_content is None else canvas_content
     if size > base_conf.ELEM_MAXIMUM_SIZE << 10 or sys.getsizeof(
             canvas_content) > base_conf.ELEM_MAXIMUM_SIZE << 10:
-        return
+        raise HTTPException(status_code=413, detail="Picture content exceeded")
 
     bi_file_path = f'{create_path(db=db)}'
 

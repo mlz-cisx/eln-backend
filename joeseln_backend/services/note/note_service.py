@@ -398,7 +398,7 @@ def create_note(db: Session, note: NoteCreate, user, typesense: Client):
         raise HTTPException(status_code=403)
 
     if sys.getsizeof(note.content) > ELEM_MAXIMUM_SIZE << 10:
-        return
+        raise HTTPException(status_code=413, detail="Content exceeded")
 
     note.content = sanitize_html(note.content)
     db_note = models.Note(version_number=0,
@@ -477,7 +477,7 @@ def update_note(
             new_content = sanitize_html(new_content)
 
     if sys.getsizeof(new_content or "") > (ELEM_MAXIMUM_SIZE << 10):
-        return None
+        raise HTTPException(status_code=413, detail="Content exceeded")
 
     db_user_created = db.get(
         models.User,

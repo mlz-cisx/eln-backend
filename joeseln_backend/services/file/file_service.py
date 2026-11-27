@@ -435,7 +435,7 @@ def create_file(
         or sys.getsizeof(title) > ELEM_MAXIMUM_SIZE << 10
         or sys.getsizeof(description) > ELEM_MAXIMUM_SIZE << 10
     ):
-        return
+        raise HTTPException(status_code=413, detail="File content exceeded")
 
     if user is None:
         return
@@ -512,7 +512,7 @@ def update_file(file_pk, db: Session, elem: FilePatch, user):
     description_size = sys.getsizeof(new_description or "")
 
     if description_size > (ELEM_MAXIMUM_SIZE << 10):
-        return None
+        raise HTTPException(status_code=413, detail="Description exceeded")
 
     lb_elem = db.get(models.Labbookchildelement, db_file.elem_id)
 

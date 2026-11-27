@@ -215,7 +215,7 @@ def test_create_labbook_empty_title(client, as_admin):
 
 
 
-# scenario: description exceeds maximum size -> 204
+# scenario: description exceeds maximum size -> 413
 def test_create_labbook_description_too_large(client, as_admin):
     oversized_description = "a" * ((ELEM_MAXIMUM_SIZE << 10) + 1)
 
@@ -226,11 +226,11 @@ def test_create_labbook_description_too_large(client, as_admin):
             "description": oversized_description,
         },
     )
-    assert response.status_code == 204
+    assert response.status_code == 413
 
 
 
-# scenario: description exceeds maximum size -> 204
+# scenario: description exceeds maximum size -> 413
 def test_patch_labbook_description_too_large(a_labbook, client, as_admin):
     oversized_description = "a" * ((ELEM_MAXIMUM_SIZE << 10) + 1)
 
@@ -239,7 +239,7 @@ def test_patch_labbook_description_too_large(a_labbook, client, as_admin):
         json={"description": oversized_description},
     )
 
-    assert response.status_code == 204
+    assert response.status_code == 413
 
 
 # scenario: missing required fields → 422
