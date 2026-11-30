@@ -572,7 +572,7 @@ def read_labbook_elems(labbook_pk: UUID,
         labbook_pk=labbook_pk,
         as_export=False, user=user)
     if lb_elements is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="LabbookElems not found")
     return lb_elements
 
 
@@ -589,7 +589,7 @@ def read_labbook_elems_table(labbook_pk: UUID,
         labbook_id=labbook_pk,
         params=dict(request.query_params), user=user)
     if lb_elements is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="LabbookElems not found")
     return lb_elements
 
 
@@ -613,7 +613,7 @@ async def create_labbook_elem(
         cloned=elem.cloned
     )
     if lb_element is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="LabbookElem not found")
     return lb_element
 
 
@@ -636,7 +636,7 @@ async def patch_labbook_elem_height(
         user=user
     )
     if message is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="LabbookElem not found")
     return message
 
 
@@ -659,7 +659,7 @@ async def create_labbook_elem_bottom(
         typesense=typesense_client,
     )
     if lb_element is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="LabbookElem not found")
     return lb_element
 
 
@@ -682,7 +682,7 @@ async def create_labbook_elem_at_row(
         typesense=typesense_client,
     )
     if lb_element is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="LabbookElem not found")
     return lb_element
 
 
@@ -702,7 +702,7 @@ async def update_labbook_elements(
     ):
         return "ok"
     else:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="LabbookElems not found")
 
 
 @app.get("/api/labbooks/{labbook_pk}/history/",
@@ -893,7 +893,7 @@ def soft_delete_note(
                                             labbook_data=labbook_data,
                                             user=user, typesense=typesense_client)
     if db_note is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Note not found")
     return db_note
 
 
@@ -925,7 +925,7 @@ def hidden_delete_note(
                                               hidden_delete=hidden_delete,
                                               user=user)
     if db_note is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Note not found")
     return db_note
 
 
@@ -963,7 +963,7 @@ async def export_note_content(
     # logger.info(user)
     dwldable_note = await  export_note.get_export_data(db=db, note_pk=note_pk, jwt=jwt, pdf_options=PdfOptions())
     if dwldable_note is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Note not found")
     return dwldable_note
 
 
@@ -976,7 +976,7 @@ def export_link__note(
     export_link = note_service.get_note_export_link(db=db, note_pk=note_pk,
                                                     user=user)
     if export_link is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Note not found")
     return export_link
 
 
@@ -1008,7 +1008,7 @@ async def get_note_versions(
                                                                note_pk=note_pk,
                                                                user=user, limit=limit, offset=offset)
     if note_versions is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Note not found")
     return note_versions
 
 
@@ -1024,7 +1024,7 @@ def add_note_version(
                                                     summary=summary.summary,
                                                     user=user)[0]
     if db_note is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Note not found")
     return db_note
 
 
@@ -1042,7 +1042,7 @@ async def restore_note_version(
                                                         version_pk=version_pk,
                                                         user=user)
     if db_note is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Note not found")
     return db_note
 
 
@@ -1060,7 +1060,7 @@ async def preview_note_version(
                                                                       user=user)
 
     if version_metadata is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Note not found")
     return version_metadata
 
 
@@ -1207,7 +1207,7 @@ def get_bi_picture(jwt: str, picture_pk: UUID, db: Session = Depends(get_db)):
         picture_pk=picture_pk, db=db, jwt=jwt
     )
     if bi_picture is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
     return bi_picture
 
 
@@ -1222,7 +1222,7 @@ async def export_picture_content(
     # logger.info(user)
     dwldable_pic = await export_picture.get_export_data(db=db, picture_pk=picture_pk, jwt=jwt, pdf_options=PdfOptions())
     if dwldable_pic is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
     return dwldable_pic
 
 
@@ -1236,7 +1236,7 @@ def export_link_picture(
                                                           picture_pk=picture_pk,
                                                           user=user)
     if export_link is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
 
     return export_link
 
@@ -1259,7 +1259,7 @@ def soft_delete_picture(
         user=user,
     )
     if db_pic is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
 
     return db_pic
 
@@ -1299,7 +1299,7 @@ def hidden_delete_picture(
         user=user,
     )
     if db_pic is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
 
     return db_pic
 
@@ -1316,7 +1316,7 @@ def update_title_picture(
     db_pic = picture_service.update_title(db=db, tsClient=tsClient, picture_pk=picture_pk,
                                           user=user, pic_payload=pic_payload)
     if db_pic is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
 
     return db_pic
 
@@ -1351,7 +1351,7 @@ def get_canvas_content_picture(
     db_pic = picture_service.get_canvas_content(db=db, picture_pk=picture_pk,
                                                    user=user)
     if db_pic is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
 
     return db_pic
 
@@ -1385,7 +1385,7 @@ def get_picture_versions(
                                                                         picture_pk=picture_pk,
                                                                         user=user, limit=limit, offset=offset)
     if picture_versions is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
     return picture_versions
 
 
@@ -1404,7 +1404,7 @@ def add_picture_version(
         0]
 
     if picture_version is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
     return picture_version
 
 
@@ -1424,7 +1424,7 @@ def restore_picture_version(
                                                                  version_pk=version_pk,
                                                                  user=user)
     if db_picture is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
     return db_picture
 
 
@@ -1443,7 +1443,7 @@ def preview_picture_version(
         user=user)
 
     if version_metadata is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Picture not found")
     return version_metadata
 
 
@@ -1618,7 +1618,7 @@ def download_file(
                                                                   'jwt'])
 
     if dwldable_file is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="File not found")
     return dwldable_file
 
 
@@ -1634,7 +1634,7 @@ def export_file_content(
                                                 jwt=request.query_params._dict
                                                 ['jwt'], pdf_options=PdfOptions())
     if dwldable_file is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="File not found")
 
     return dwldable_file
 
@@ -1649,7 +1649,7 @@ def export_link_file(
     export_link = file_service.get_file_export_link(db=db, file_pk=file_pk,
                                                     user=user)
     if export_link is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="File not found")
     return export_link
 
 
@@ -1665,7 +1665,7 @@ def soft_delete_file(
                                             labbook_data=labbook_data,
                                             user=user)
     if db_file is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="File not found")
     return db_file
 
 
@@ -1695,7 +1695,7 @@ def hidden_delete_file(
                                             hidden_delete=hidden_delete,
                                             user=user)
     if db_file is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="File not found")
     return db_file
 
 
@@ -1727,7 +1727,7 @@ def get_file_versions(
                                                                file_pk=file_pk,
                                                                user=user, limit=limit, offset=offset)
     if file_versions is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="File not found")
     return file_versions
 
 
@@ -1742,7 +1742,7 @@ def add_file_version(
                                                          summary=summary.summary,
                                                          user=user)[0]
     if file_version is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="File not found")
     return file_version
 
 
@@ -1760,7 +1760,7 @@ def restore_file_version(
                                                         version_pk=version_pk,
                                                         user=user)
     if db_file is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="File not found")
     return db_file
 
 
@@ -1779,7 +1779,7 @@ def preview_file_version(
          user=user)
 
     if version_metadata is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="File not found")
     return version_metadata
 
 
@@ -1820,7 +1820,7 @@ def create_comment(
     db_comment = comment_service.create_comment(db=db, comment=comment,
                                                 user=user)
     if db_comment is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Comment not found")
     return "ok"
 
 
@@ -2010,7 +2010,7 @@ def get_users(
         db=db, params=request.query_params._dict, user=user
     )
     if db_users is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Users not found")
     return db_users
 
 
@@ -2022,7 +2022,7 @@ def create_user(
     db_user = guicreate_user(db=db, user=user,
                              user_to_create=user_to_create)
     if db_user is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="User not found")
     return db_user
 
 
@@ -2034,7 +2034,7 @@ def get_user(
     db_user = admin_user_service.get_user_by_id(db=db, user=user,
                                                 user_id=user_id)
     if db_user is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="User not found")
     return db_user
 
 
@@ -2049,7 +2049,7 @@ def patch_user(
                                           user_id=user_id,
                                           user_to_patch=user_to_patch)
     if db_user is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="User not found")
     return db_user
 
 
@@ -2064,7 +2064,7 @@ def patch_user_password(
                                       user_id=user_id,
                                       password_to_patch=password_to_patch)
     if db_user is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="User not found")
     return db_user
 
 
@@ -2077,7 +2077,7 @@ def soft_delete_user(
                                                   user_id=user_id,
                                                   user=user)
     if db_user is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="User not found")
     return db_user
 
 
@@ -2090,7 +2090,7 @@ def restore_user(
                                               user_id=user_id,
                                               user=user)
     if db_user is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="User not found")
     return db_user
 
 
@@ -2109,7 +2109,7 @@ def get_admins(
         db=db, params=request.query_params._dict, user=user
     )
     if db_users is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Admins not found")
     return db_users
 
 
@@ -2123,7 +2123,7 @@ def soft_delete_admin(
                                                  user_id=user_id,
                                                  user=user)
     if db_user is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Admin not found")
     return db_user
 
 
@@ -2136,7 +2136,7 @@ def restore_admin(
                                               user_id=user_id,
                                               user=user)
     if db_user is None:
-        raise HTTPException(status_code=404, detail="Labbook not found")
+        raise HTTPException(status_code=404, detail="Admin not found")
     return db_user
 
 
@@ -2184,7 +2184,7 @@ def delete_group(
                                                      authed_user=user,
                                                      group_pk=group_pk)
     if message is None:
-        raise HTTPException(status_code=404, detail="Delete Error")
+        raise HTTPException(status_code=404, detail="Group not found")
     return message
 
 
