@@ -108,3 +108,4 @@ class ExportFilter(BaseModel):
     users: Optional[List[int]] = Field(default=None)
     startTime: Optional[datetime.datetime] = None
     endTime: Optional[datetime.datetime] = None
+    not_instr_csv_all: Optional[bool] = None

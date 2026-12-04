@@ -343,9 +343,14 @@ def create_export_zip_file(
 
     lb = get_labbook_for_export(db=db, labbook_pk=labbook_pk)
 
+    not_instr_csv_all = False
+
+    if not user.admin:
+        not_instr_csv_all = export_filter.not_instr_csv_all
+
     elems = get_lb_childelements_for_zip_export(db=db, labbook_pk=labbook_pk,
                                                 user=user,
-                                                as_export=True)
+                                                not_instr_csv_all=not_instr_csv_all)
 
     contain_types = export_filter.containTypes or []
     # Remove 70 for filtering logic
@@ -440,9 +445,17 @@ def create_export_zip_file(
                 dirname = elem['child_object_id']
                 filename = elem['child_object']['original_filename']
                 try:
-                    zip_archive.write(
-                        filename=elem['child_object']['path'],
-                        arcname=f'files/{dirname}/{filename}')
+                    instr_csv = elem.get('instr_csv')
+                    if instr_csv is True:
+                        zip_archive.writestr(
+                            f'files/{dirname}/{filename}', '# placeholder\n'
+                        )
+                    else:
+                        zip_archive.write(
+                            filename=elem['child_object']['path'],
+                            arcname=f'files/{dirname}/{filename}',
+                        )
+
                 except FileNotFoundError:
                     del elem
                 else:

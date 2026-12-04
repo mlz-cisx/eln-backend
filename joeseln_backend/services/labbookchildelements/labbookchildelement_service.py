@@ -82,11 +82,20 @@ def get_lb_childelements_for_export(db: Session, labbook_pk, access_token, user,
     return query
 
 
-def get_lb_childelements_for_zip_export(db: Session, labbook_pk, user,
-                                        as_export):
-    query = db.query(models.Labbookchildelement).filter_by(
-        labbook_id=labbook_pk, deleted=False).order_by(
-        models.Labbookchildelement.position_y).all()
+def get_lb_childelements_for_zip_export(
+        db: Session,
+        labbook_pk,
+        user,
+        not_instr_csv_all
+):
+    query = (
+        db.query(models.Labbookchildelement)
+        .filter_by(labbook_id=labbook_pk, deleted=False)
+        .order_by(models.Labbookchildelement.position_y)
+        .all()
+    )
+
+    result = []
 
     for elem in query:
         if elem.child_object_content_type == 30:
@@ -96,7 +105,7 @@ def get_lb_childelements_for_zip_export(db: Session, labbook_pk, user,
                                                 params='',
                                                 user=user)
 
-        if elem.child_object_content_type == 40:
+        elif elem.child_object_content_type == 40:
             elem.child_object = picture_service.get_picture_for_zip_export(
                 db=db,
                 picture_pk=elem.child_object_id)
@@ -106,16 +115,33 @@ def get_lb_childelements_for_zip_export(db: Session, labbook_pk, user,
                                                    params='',
                                                    user=user)
 
-        if elem.child_object_content_type == 50:
-            elem.child_object = file_service.get_file_for_zip_export(db=db,
-                                                                     file_pk=elem.child_object_id,
-                                                                     user=user)
+        elif elem.child_object_content_type == 50:
+            file_obj = file_service.get_file_for_zip_export(
+                db=db,
+                file_pk=elem.child_object_id,
+                user=user
+            )
 
-            elem.relations = get_file_relations(db=db,
-                                                file_pk=elem.child_object_id,
-                                                params='', user=user)
+            if (
+                    not_instr_csv_all
+                    and file_obj.created_by.username == "instrument"
+                    and file_obj.name.lower().endswith(".csv")
+            ):
+                elem.instr_csv = True
+            else:
+                elem.instr_csv = False
 
-    return query
+            elem.child_object = file_obj
+            elem.relations = get_file_relations(
+                db=db,
+                file_pk=elem.child_object_id,
+                params='',
+                user=user
+            )
+
+        result.append(elem)
+
+    return result
 
 
 def get_lb_childelements_from_user(db: Session, labbook_pk, as_export, user):

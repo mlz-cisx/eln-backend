@@ -465,6 +465,7 @@ def export_labbook_content_zip(
         users: Optional[List[int]] = Query(None),
         startTime: Optional[datetime.datetime] = None,
         endTime: Optional[datetime.datetime] = None,
+        not_instr_csv_all: Optional[bool] = None,
         db: Session = Depends(get_db),
         user: User = Depends(get_current_user),
         background_tasks: BackgroundTasks = None
@@ -476,7 +477,8 @@ def export_labbook_content_zip(
     export_filter = labbook_schemas.ExportFilter(containTypes=containTypes,
                                                  users=users,
                                                  startTime=startTime,
-                                                 endTime=endTime, )
+                                                 endTime=endTime,
+                                                 not_instr_csv_all= not_instr_csv_all,)
     background_tasks.add_task(
         export_labbook.create_export_zip_file,
         db=db,
