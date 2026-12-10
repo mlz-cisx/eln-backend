@@ -40,6 +40,16 @@ class User(Base):
     last_modified_at = Column(DateTime)
 
 
+class UserToken(Base):
+    __tablename__ = 'user_token'
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid4)
+    user_id = Column(BigInteger, ForeignKey(User.id), nullable=False, index=True)
+    name = Column(String(100), nullable=False)
+    token_hash = Column(String(64), nullable=False, unique=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    expires_at = Column(DateTime, nullable=False)
+
+
 class Group(Base):
     __tablename__ = "group"
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid4)

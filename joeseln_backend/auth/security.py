@@ -1,3 +1,4 @@
+import hashlib
 import time
 from datetime import datetime, timedelta, timezone
 from ipaddress import ip_address, ip_network
@@ -6,13 +7,14 @@ from typing import Annotated, Any
 import jwt
 from cachetools import TTLCache
 from cachetools.func import ttl_cache
-from fastapi import Depends, HTTPException, status, Request
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from passlib.context import CryptContext
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from joeseln_backend.conf.base_conf import (
+    ALLOWED_STATIC_TOKEN_NETS,
     INSTRUMENT_AS_ADMIN,
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES,
     JWT_ACCESS_TOKEN_EXPIRE_SECONDS,  # noqa: F401
@@ -21,9 +23,10 @@ from joeseln_backend.conf.base_conf import (
     JWT_LEEWAY,
     JWT_SECRET_KEY,
     STATIC_ADMIN_TOKEN,
-    ALLOWED_STATIC_TOKEN_NETS
 )
 from joeseln_backend.database.database import SessionLocal
+from joeseln_backend.models.models import User as DBUser
+from joeseln_backend.models.models import UserToken
 from joeseln_backend.mylogging.root_logger import logger
 from joeseln_backend.services.user.user_service import get_user_by_uname
 from joeseln_backend.services.user_to_group.user_to_group_service import (
@@ -205,6 +208,35 @@ def _get_cached_user_with_groups(username: str):
         return user
 
 
+# routes user token can access.
+USER_TOKEN_ROUTES = {
+    "GET": {
+        "read_labbooks",
+        "read_labbook",
+        "get_labbook_by_title",
+        "search_in_labbook",
+        "read_labbook_elems",
+        "read_labbook_elems_table",
+        "read_notes",
+        "get_note",
+        "read_pictures",
+        "get_picture",
+        "read_files",
+        "get_file",
+        "eln_search",
+    },
+    "POST": {
+        "create_labbook_elem",
+        "create_labbook_elem_bottom",
+        "create_labbook_elem_at_row",
+        "create_note",
+        "upload_image",
+        "upload_file",
+        "create_comment",
+    },
+}
+
+
 def get_current_user(
         request: Request,
         token: Annotated[str, Depends(oauth2_scheme)]):
@@ -213,6 +245,31 @@ def get_current_user(
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
+    if token.startswith("eln_"):
+        with SessionLocal() as db:
+            owner = (
+                db.query(DBUser)
+                .join(UserToken, UserToken.user_id == DBUser.id)
+                .filter(
+                    UserToken.token_hash == hashlib.sha256(token.encode()).hexdigest(),
+                    UserToken.expires_at
+                    > datetime.now(timezone.utc).replace(tzinfo=None),
+                    DBUser.deleted == False,
+                )
+                .first()
+            )
+            if owner is None:
+                raise credentials_exception
+            route = request.scope.get("route")
+            if getattr(route, "name", None) not in USER_TOKEN_ROUTES.get(
+                request.method, set()
+            ):
+                raise HTTPException(
+                    status_code=403, detail="Denied for user token access scope"
+                )
+            user = get_user_with_groups_by_uname(db=db, username=owner.username)
+            db.expunge(user)
+            return user
     try:
         if token == STATIC_ADMIN_TOKEN:
             client_ip = request.client.host

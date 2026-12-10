@@ -138,3 +138,23 @@ class GroupUserExtended(BaseModel):
     class Config:
         populate_by_name = True
         from_attributes = True
+
+
+class UserTokenCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    validity_days: int = Field(default=365, ge=1, le=365, strict=True)
+
+
+class UserTokenInfo(BaseModel):
+    id: UUID
+    name: str
+    created_at: datetime.datetime
+    expires_at: datetime.datetime
+
+    class Config:
+        from_attributes = True
+
+
+class UserTokenCreated(UserTokenInfo):
+    access_token: str
+    token_type: str = "bearer"

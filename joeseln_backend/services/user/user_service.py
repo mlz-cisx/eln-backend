@@ -1,4 +1,6 @@
 import datetime
+import hashlib
+import secrets
 
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -140,3 +142,33 @@ def gui_patch_user(db: Session, authed_user, user_id,
             return db_user
         return
     return
+
+
+def create_user_token(db: Session, user_id, name, validity_days=365):
+    if type(validity_days) is not int or not 1 <= validity_days <= 365:
+        raise ValueError("Token validity must be between 1 and 365 days")
+    now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    token = "eln_" + secrets.token_urlsafe(32)
+    db_token = models.UserToken(
+        user_id=user_id,
+        name=name,
+        created_at=now,
+        expires_at=now + datetime.timedelta(days=validity_days),
+        token_hash=hashlib.sha256(token.encode()).hexdigest(),
+    )
+    db.add(db_token)
+    db.commit()
+    db.refresh(db_token)
+    return db_token, token
+
+
+def list_user_tokens(db: Session, user_id):
+    return db.query(models.UserToken).filter_by(user_id=user_id).all()
+
+
+def revoke_user_token(db: Session, user_id, token_id):
+    deleted = (
+        db.query(models.UserToken).filter_by(id=token_id, user_id=user_id).delete()
+    )
+    db.commit()
+    return bool(deleted)

@@ -157,6 +157,9 @@ from joeseln_backend.services.user.user_schema import (
     User,
     UserExtended,
     UserExtendedConnected,
+    UserTokenCreate,
+    UserTokenCreated,
+    UserTokenInfo,
     UserWithPrivileges,
 )
 from joeseln_backend.services.user.user_service import update_oidc_user
@@ -1824,6 +1827,47 @@ def create_comment(
     if db_comment is None:
         raise HTTPException(status_code=404, detail="Comment not found")
     return "ok"
+
+
+@app.post("/api/users/me/tokens", response_model=UserTokenCreated, status_code=201)
+def create_user_token(
+    body: UserTokenCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    if user.admin:
+        raise HTTPException(
+            status_code=403, detail="Admin users cannot create personal access tokens"
+        )
+    db_token, token = user_service.create_user_token(
+        db, user.id, body.name, body.validity_days
+    )
+    return UserTokenCreated(
+        id=db_token.id,
+        name=db_token.name,
+        created_at=db_token.created_at,
+        expires_at=db_token.expires_at,
+        access_token=token,
+    )
+
+
+@app.get("/api/users/me/tokens", response_model=list[UserTokenInfo])
+def list_user_tokens(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    return user_service.list_user_tokens(db, user.id)
+
+
+@app.delete("/api/users/me/tokens/{token_id}", status_code=204)
+def revoke_user_token(
+    token_id: UUID,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    if not user_service.revoke_user_token(db, user.id, token_id):
+        raise HTTPException(status_code=404, detail="Token not found")
+    return Response(status_code=204)
 
 
 @app.get('/api/users/me', response_model=User)
