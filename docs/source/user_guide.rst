@@ -387,3 +387,39 @@ There is also a tracking of editing history,
 .. tip::
   This history is read-only and cannot be reverted directly.
   Use versioning for more robust bookkeeping.
+
+
+Personal access tokens
+----------------------
+
+Personal access tokens let scripts and integrations access the ELN with your
+permissions. You can create and manage them on your profile page.
+
+Create a token
+^^^^^^^^^^^^^^
+
+1. Open your profile page.
+2. Under :guilabel:`Personal access tokens`, enter a descriptive
+   :guilabel:`Token name`.
+3. Choose a :guilabel:`Validity`: 7 days, 1 month (30 days), 3 months (90 days),
+   or 1 year (365 days). The default is 1 year.
+4. Select :guilabel:`Copy token` and save it securely.
+
+.. warning::
+   The token is shown only once. Treat it like a password and do not share it.
+   If you lose it, revoke it.
+
+Use a token
+^^^^^^^^^^^
+
+Supply the copied token to your script or integration as its bearer token.
+Tokens can read and create contents subject to your existing permissions.
+They cannot edit, delete, restore, export, access history or versions.
+
+
+Review and revoke tokens
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+Your profile page lists your tokens with their names, creation dates and
+expiration dates. To remove access for a script or integration, select
+:guilabel:`Revoke` next to its token. Access stops immediately.
