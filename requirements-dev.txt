@@ -3,10 +3,9 @@
 
 # formatting & linting
 black==26.5.1
-darker==3.0.0
 datamodel-code-generator==0.70.0
 isort==8.0.1
-lefthook==2.1.10
+pre-commit==4.5.1
 ruff==0.16.0
 
 # testing

@@ -1,0 +1,18 @@
+repos:
+  - repo: local
+    hooks:
+      - id: darker
+        name: Format changed Python regions (Ruff via Darker)
+        entry: 'darker --revision=:PRE-COMMIT: --formatter=ruff'
+        language: python
+        additional_dependencies: [darker==3.0.0, ruff==0.16.0]
+        types: [python]
+        require_serial: true
+      - id: graylint
+        name: Check incremental Python lint (Ruff via Graylint)
+        # Git's hook index path is invalid inside Graylint's temporary worktree.
+        entry: "env -u GIT_INDEX_FILE graylint --revision=:PRE-COMMIT: --lint 'ruff check --no-fix --output-format=concise'"
+        language: python
+        additional_dependencies: [graylint==2.0.0, ruff==0.16.0]
+        types: [python]
+        require_serial: true
