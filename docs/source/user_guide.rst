@@ -417,6 +417,14 @@ Tokens can read and create contents subject to your existing permissions.
 They cannot edit, delete, restore, export, access history or versions.
 
 
+.. tip::
+   For an example of how to use an authentication token
+   with a Python client, see the following repository:
+
+   * `eln-client <https://github.com/mlz-cisx/eln-client>`_
+     (https://github.com/mlz-cisx/eln-client)
+
+
 Review and revoke tokens
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
